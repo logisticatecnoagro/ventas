@@ -55,6 +55,11 @@
   .ok .check { font-size:54px; color:var(--verde); }
   .ok ul { text-align:left; }
   .cargando { text-align:center; padding:40px; color:#666; }
+  .wpp { text-align:left; margin:18px 0 12px; }
+  .wpp label { margin:0 0 6px; }
+  .wpp textarea { min-height:260px; font-size:14px; line-height:1.4; background:var(--gris); }
+  .btn.wa { background:#25D366; color:#fff; margin-bottom:8px; }
+  .copiado { font-size:13px; color:var(--verde); text-align:center; min-height:18px; margin-top:4px; }
 </style>
 </head>
 <body>
@@ -154,7 +159,14 @@
     <h2>Venta registrada</h2>
     <p id="listoTexto"></p>
     <ul id="listoProductos"></ul>
-    <button type="button" class="btn verde" onclick="nueva()">Registrar otra venta</button>
+    <div class="wpp">
+      <label>Resumen para el grupo "Ventas"</label>
+      <textarea id="resumenWpp" readonly></textarea>
+    </div>
+    <button type="button" class="btn wa" onclick="enviarWpp()">Enviar por WhatsApp</button>
+    <button type="button" class="btn borde" onclick="copiarResumen()">Copiar resumen</button>
+    <div class="copiado" id="copiado"></div>
+    <button type="button" class="btn verde" onclick="nueva()" style="margin-top:14px">Registrar otra venta</button>
   </div>
 </main>
 
@@ -441,6 +453,8 @@ function enviar() {
         d.cliente + ' – Total ' + dinero(r.total || 0) + ' – Saldo ' + dinero(r.saldo || 0);
       document.getElementById('listoProductos').innerHTML =
         (r.productos || []).map(function (t) { return '<li>' + t.replace(/</g, '') + '</li>'; }).join('');
+      document.getElementById('resumenWpp').value = textoWpp(d, r);
+      document.getElementById('copiado').textContent = '';
       window.scrollTo(0, 0);
     })
     .catch(function (e) {
@@ -448,6 +462,56 @@ function enviar() {
       b.disabled = false; b.textContent = 'Registrar venta';
       alertaError('No se pudo registrar. Revisa e intenta otra vez.\n' + e.message);
     });
+}
+
+/* ---------- Resumen para WhatsApp ---------- */
+function textoWpp(d, r) {
+  const L = [];
+  L.push('*VENTA NUEVA – tecnoagro*');
+  L.push('Vendedor: ' + d.vendedor);
+  L.push('');
+  L.push('*Cliente:* ' + d.cliente);
+  L.push('Cédula o RUC: ' + d.cedula);
+  L.push('Celular: ' + d.celular);
+  if (d.correo) L.push('Correo: ' + d.correo);
+  L.push('Destino: ' + d.ciudad + ', ' + d.provincia);
+  L.push('Dirección para la factura: ' + d.direccion);
+  L.push('');
+  L.push('*Productos:*');
+  d.productos.forEach(function (p, i) {
+    const c = num(p.cantidad) || 1, pr = num(p.precio);
+    const nombre = p.tipo == 'equipo' ? p.equipo + (p.motor ? ' – ' + p.motor : '')
+      : (p.tipo == 'repuesto' ? 'Repuesto: ' : '') + p.descripcion;
+    L.push('• ' + nombre + ': ' + (c > 1 ? c + ' × ' + dinero(pr) + ' = ' : '') + dinero(Math.round(c * pr * 100) / 100));
+  });
+  if (d.accesorios) L.push('Accesorios o extras: ' + d.accesorios);
+  if (d.promocion) L.push('¿Precio de promoción?: ' + d.promocion);
+  L.push('');
+  L.push('Envío o entrega: ' + dinero(num(d.envio)));
+  L.push('*Total: ' + dinero(r.total || 0) + '*');
+  L.push('Forma de pago: ' + d.formaPago + (d.medioPago ? ' (' + d.medioPago + ')' : ''));
+  L.push('Monto recibido: ' + dinero(num(d.recibido)));
+  L.push('*Saldo: ' + dinero(r.saldo || 0) + '*');
+  L.push('');
+  L.push('Entrega: ' + d.entrega + (d.destino ? ' – ' + d.destino : ''));
+  if (d.fecha) L.push('Fecha deseada: ' + d.fecha.split('-').reverse().join('/'));
+  if (d.observaciones) L.push('Observaciones: ' + d.observaciones);
+  L.push('');
+  L.push('Comprobante subido al formulario.');
+  return L.join('\n');
+}
+
+function enviarWpp() {
+  const t = document.getElementById('resumenWpp').value;
+  window.location.href = 'https://wa.me/?text=' + encodeURIComponent(t);
+}
+
+function copiarResumen() {
+  const ta = document.getElementById('resumenWpp');
+  const ok = function () { document.getElementById('copiado').textContent = 'Resumen copiado. Pégalo en el grupo "Ventas".'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(ok, function () { ta.select(); document.execCommand('copy'); ok(); });
+  } else { ta.select(); document.execCommand('copy'); ok(); }
 }
 
 function nueva() {
