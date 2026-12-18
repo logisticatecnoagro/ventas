@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Registro de venta – tecnoagro</title>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#4CB748; --azul:#00B7F1; --gris:#f3f5f4; --borde:#d5dbd8; --texto:#1f2a24; --rojo:#d93025; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Montserrat',Arial,sans-serif; background:var(--gris); color:var(--texto); font-size:16px; }
+  header { background:var(--verde); color:#fff; padding:18px 16px 14px; }
+  header h1 { margin:0; font-size:20px; font-weight:700; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  main { max-width:640px; margin:0 auto; padding:12px 12px 120px; }
+  .bloque { background:#fff; border-radius:12px; padding:16px; margin-bottom:12px; border:1px solid var(--borde); }
+  .bloque h2 { margin:0 0 12px; font-size:16px; color:var(--verde); font-weight:700; }
+  label { display:block; font-size:13px; font-weight:600; margin:12px 0 4px; }
+  label .op { font-weight:400; color:#777; }
+  input, select, textarea { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:1px solid var(--borde); border-radius:8px; background:#fff; color:var(--texto); }
+  textarea { min-height:70px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--azul); border-color:var(--azul); }
+  .fila2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fila2 label { margin-top:10px; }
+  .prod { border:1px solid var(--borde); border-left:5px solid var(--verde); border-radius:10px; padding:10px 12px 12px; margin-bottom:10px; position:relative; }
+  .prod.repuesto { border-left-color:var(--azul); }
+  .prod.otro { border-left-color:#999; }
+  .prod .tit { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+  .prod .quitar { position:absolute; top:6px; right:6px; border:0; background:none; font-size:22px; color:#888; padding:4px 10px; cursor:pointer; }
+  .prod .sub { text-align:right; font-size:13px; color:#555; margin-top:6px; }
+  .botones { display:grid; gap:8px; }
+  .btn { display:block; width:100%; border:0; border-radius:10px; padding:13px; font:inherit; font-weight:600; font-size:15px; cursor:pointer; text-align:center; }
+  .btn.verde { background:var(--verde); color:#fff; }
+  .btn.azul { background:var(--azul); color:#fff; }
+  .btn.borde { background:#fff; color:var(--verde); border:2px dashed var(--verde); }
+  .btn.borde.az { color:#0098c9; border-color:var(--azul); }
+  .btn.borde.gr { color:#666; border-color:#aaa; }
+  .btn:disabled { opacity:.5; }
+  .resumen { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:10px 12px; margin-top:10px; font-size:14px; }
+  .resumen div { display:flex; justify-content:space-between; padding:2px 0; }
+  .resumen .tot { font-weight:700; font-size:16px; border-top:1px solid var(--borde); margin-top:4px; padding-top:6px; }
+  .archivos { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .archivo { position:relative; border:1px solid var(--borde); border-radius:8px; overflow:hidden; aspect-ratio:1; background:var(--gris); display:flex; align-items:center; justify-content:center; font-size:12px; text-align:center; padding:4px; }
+  .archivo img { width:100%; height:100%; object-fit:cover; }
+  .archivo button { position:absolute; top:2px; right:2px; border:0; border-radius:50%; width:26px; height:26px; background:rgba(0,0,0,.6); color:#fff; font-size:16px; line-height:26px; padding:0; }
+  .subir { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .subir label { margin:0; }
+  .subir input { display:none; }
+  .ayuda { font-size:12px; color:#666; margin-top:4px; }
+  .error { background:#fdecea; color:var(--rojo); border-radius:8px; padding:10px 12px; font-size:14px; white-space:pre-line; margin-bottom:12px; display:none; }
+  .pie { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--borde); padding:10px 12px; }
+  .pie .in { max-width:640px; margin:0 auto; }
+  .oculto { display:none !important; }
+  .ok { text-align:center; padding:30px 16px; }
+  .ok .check { font-size:54px; color:var(--verde); }
+  .ok ul { text-align:left; }
+  .cargando { text-align:center; padding:40px; color:#666; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Registro de venta</h1>
+  <p>tecnoagro · Tecnoagro Wagra S.A.S.</p>
+</header>
+
+<main>
+  <div id="cargando" class="cargando">Cargando…</div>
+
+  <form id="f" class="oculto" autocomplete="off" novalidate>
+    <div id="error" class="error"></div>
+
+    <div class="bloque">
+      <h2>Vendedor</h2>
+      <select id="vendedor" required></select>
+    </div>
+
+    <div class="bloque">
+      <h2>Cliente</h2>
+      <label>Nombre completo</label>
+      <input id="cliente" required>
+      <div class="fila2">
+        <div><label>Cédula o RUC</label><input id="cedula" inputmode="numeric" maxlength="13" required></div>
+        <div><label>Celular</label><input id="celular" inputmode="numeric" maxlength="10" placeholder="09…" required></div>
+      </div>
+      <label>Correo <span class="op">(opcional)</span></label>
+      <input id="correo" type="email" inputmode="email">
+      <div class="fila2">
+        <div><label>Provincia</label><select id="provincia" required></select></div>
+        <div><label>Ciudad o cantón</label><input id="ciudad" required></div>
+      </div>
+      <label>Dirección para la factura</label>
+      <input id="direccion" required>
+    </div>
+
+    <div class="bloque">
+      <h2>Equipos y repuestos</h2>
+      <div id="productos"></div>
+      <div class="botones">
+        <button type="button" class="btn borde" onclick="agregar('equipo')">+ Agregar equipo</button>
+        <button type="button" class="btn borde az" onclick="agregar('repuesto')">+ Agregar repuesto</button>
+        <button type="button" class="btn borde gr" onclick="agregar('otro')">+ Otro equipo (no está en la lista)</button>
+      </div>
+      <label>Accesorios o extras <span class="op">(opcional)</span></label>
+      <input id="accesorios">
+      <label>¿Es precio de promoción?</label>
+      <select id="promocion"></select>
+    </div>
+
+    <div class="bloque">
+      <h2>Pago</h2>
+      <label>Costo de envío o de entrega</label>
+      <input id="envio" inputmode="decimal" value="0">
+      <div class="resumen" id="resumen"></div>
+      <label>Forma de pago</label>
+      <select id="formaPago" required></select>
+      <div class="fila2">
+        <div><label>Monto recibido</label><input id="recibido" inputmode="decimal"></div>
+        <div><label>Medio de pago</label><select id="medioPago"></select></div>
+      </div>
+      <div class="resumen"><div class="tot"><span>Saldo</span><span id="saldo">$0.00</span></div></div>
+    </div>
+
+    <div class="bloque">
+      <h2>Entrega</h2>
+      <label>¿Cómo se entrega?</label>
+      <select id="entrega" required></select>
+      <div id="cajaDestino" class="oculto">
+        <label id="tituloDestino"></label>
+        <div id="campoDestino"></div>
+      </div>
+      <label>Fecha deseada de despacho o entrega <span class="op">(opcional)</span></label>
+      <input id="fecha" type="date">
+      <label>Observaciones <span class="op">(opcional)</span></label>
+      <textarea id="observaciones"></textarea>
+    </div>
+
+    <div class="bloque">
+      <h2>Comprobante de pago</h2>
+      <div class="subir">
+        <label class="btn azul">Foto o captura
+          <input type="file" id="fotos" accept="image/*" multiple>
+        </label>
+        <label class="btn borde az">PDF
+          <input type="file" id="pdfs" accept="application/pdf" multiple>
+        </label>
+      </div>
+      <div class="ayuda">"Foto o captura" abre la galería del celular, donde están también las imágenes de WhatsApp.</div>
+      <div class="archivos" id="archivos"></div>
+    </div>
+  </form>
+
+  <div id="listo" class="ok oculto">
+    <div class="check">✓</div>
+    <h2>Venta registrada</h2>
+    <p id="listoTexto"></p>
+    <ul id="listoProductos"></ul>
+    <button type="button" class="btn verde" onclick="nueva()">Registrar otra venta</button>
+  </div>
+</main>
+
+<div class="pie" id="pie">
+  <div class="in"><button type="button" class="btn verde" id="enviar" onclick="enviar()" disabled>Registrar venta</button></div>
+</div>
+
+<script>
+let CAT = null;
+let PRODUCTOS = [];   // {id, tipo}
+let ARCHIVOS = [];    // {id, nombre, tipo, datos, vista}
+let contador = 0;
+let enviando = false;
+
+const API = 'https://script.google.com/macros/s/AKfycbyCuK-mYVEteUiDguBvJnuwVunRG0CweDCr1fHnERN2-79knnzM_EXTkyOrIERaWyFk0w/exec';
+
+fetch(API + '?api=catalogo')
+  .then(function (r) { return r.json(); })
+  .then(function (c) { CAT = c; iniciar(); })
+  .catch(function (e) {
+    document.getElementById('cargando').textContent = 'No se pudo cargar el formulario. Revisa tu internet y vuelve a abrir el link.';
+  });
+
+function op(titulo) { return (CAT.opciones[titulo] || []); }
+
+function llenar(id, lista, vacio) {
+  const s = document.getElementById(id);
+  s.innerHTML = '';
+  const o = document.createElement('option');
+  o.value = ''; o.textContent = vacio || 'Elige…';
+  s.appendChild(o);
+  lista.forEach(function (v) {
+    const x = document.createElement('option');
+    x.value = v; x.textContent = v;
+    s.appendChild(x);
+  });
+}
+
+function iniciar() {
+  llenar('vendedor', op('Vendedor'));
+  llenar('provincia', op('Provincia'));
+  llenar('promocion', op('¿Es precio de promoción?'));
+  llenar('formaPago', op('Forma de pago'));
+  llenar('medioPago', op('Medio de pago'));
+  llenar('entrega', op('¿Cómo se entrega?'));
+  try { const v = localStorage.getItem('tecnoagro_vendedor'); if (v) document.getElementById('vendedor').value = v; } catch (e) {}
+  document.getElementById('entrega').addEventListener('change', destino);
+  ['envio', 'recibido'].forEach(function (id) { document.getElementById(id).addEventListener('input', calcular); });
+  document.getElementById('fotos').addEventListener('change', function (e) { leerArchivos(e.target.files); e.target.value = ''; });
+  document.getElementById('pdfs').addEventListener('change', function (e) { leerArchivos(e.target.files); e.target.value = ''; });
+  agregar('equipo');
+  document.getElementById('cargando').classList.add('oculto');
+  document.getElementById('f').classList.remove('oculto');
+  document.getElementById('enviar').disabled = false;
+}
+
+/* ---------- Productos ---------- */
+function agregar(tipo) {
+  const id = ++contador;
+  PRODUCTOS.push({ id: id, tipo: tipo });
+  const d = document.createElement('div');
+  d.className = 'prod ' + tipo;
+  d.id = 'p' + id;
+  let html = '<button type="button" class="quitar" onclick="quitar(' + id + ')" aria-label="Quitar">×</button>';
+  if (tipo == 'equipo') {
+    html += '<div class="tit">Equipo</div>' +
+      '<label>Equipo</label><select id="eq' + id + '"></select>' +
+      '<div id="cm' + id + '" class="oculto"><label>Motor o versión</label><select id="mo' + id + '"></select></div>' +
+      '<div class="fila2"><div><label>Cantidad</label><input id="ca' + id + '" inputmode="numeric" value="1"></div>' +
+      '<div><label>Precio unitario</label><input id="pr' + id + '" inputmode="decimal"></div></div>';
+  } else if (tipo == 'repuesto') {
+    html += '<div class="tit">Repuesto</div>' +
+      '<label>Descripción</label><input id="de' + id + '" placeholder="Ej.: cuchillas PP600plus">' +
+      '<div class="fila2"><div><label>Cantidad</label><input id="ca' + id + '" inputmode="numeric" value="1"></div>' +
+      '<div><label>Precio unitario con IVA</label><input id="pr' + id + '" inputmode="decimal"></div></div>';
+  } else {
+    html += '<div class="tit">Otro equipo</div>' +
+      '<label>Equipo y motor</label><input id="de' + id + '">' +
+      '<div class="fila2"><div><label>Cantidad</label><input id="ca' + id + '" inputmode="numeric" value="1"></div>' +
+      '<div><label>Precio unitario</label><input id="pr' + id + '" inputmode="decimal"></div></div>';
+  }
+  html += '<div class="sub" id="st' + id + '"></div>';
+  d.innerHTML = html;
+  document.getElementById('productos').appendChild(d);
+  if (tipo == 'equipo') {
+    llenar('eq' + id, op('Equipo').filter(function (v) { return v != 'Otros'; }));
+    document.getElementById('eq' + id).addEventListener('change', function () { motores(id); });
+  }
+  ['ca', 'pr'].forEach(function (k) { document.getElementById(k + id).addEventListener('input', calcular); });
+  calcular();
+}
+
+function motores(id) {
+  const eq = document.getElementById('eq' + id).value;
+  const lista = CAT.motores[eq] || [];
+  const caja = document.getElementById('cm' + id);
+  if (lista.length) { llenar('mo' + id, lista); caja.classList.remove('oculto'); }
+  else { document.getElementById('mo' + id).innerHTML = ''; caja.classList.add('oculto'); }
+}
+
+function quitar(id) {
+  PRODUCTOS = PRODUCTOS.filter(function (p) { return p.id != id; });
+  document.getElementById('p' + id).remove();
+  calcular();
+}
+
+function num(v) {
+  v = String(v || '').replace(/[$\s]/g, '').replace(',', '.');
+  const n = Number(v);
+  return isNaN(n) ? 0 : n;
+}
+function dinero(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function calcular() {
+  let sub = 0;
+  PRODUCTOS.forEach(function (p) {
+    const c = num(document.getElementById('ca' + p.id).value) || 1;
+    const pr = num(document.getElementById('pr' + p.id).value);
+    const s = Math.round(c * pr * 100) / 100;
+    sub += s;
+    document.getElementById('st' + p.id).textContent = pr ? 'Subtotal: ' + dinero(s) : '';
+  });
+  const envio = num(document.getElementById('envio').value);
+  const total = Math.round((sub + envio) * 100) / 100;
+  const saldo = Math.round((total - num(document.getElementById('recibido').value)) * 100) / 100;
+  document.getElementById('resumen').innerHTML =
+    '<div><span>Equipos y repuestos</span><span>' + dinero(sub) + '</span></div>' +
+    '<div><span>Envío o entrega</span><span>' + dinero(envio) + '</span></div>' +
+    '<div class="tot"><span>Total</span><span>' + dinero(total) + '</span></div>';
+  document.getElementById('saldo').textContent = dinero(saldo);
+}
+
+/* ---------- Destino según la entrega ---------- */
+function preguntaDestino(opcion) {
+  const claves = Object.keys(CAT.destinos);
+  for (let i = 0; i < claves.length; i++) {
+    if (opcion.toLowerCase().indexOf(claves[i].toLowerCase()) >= 0) return CAT.destinos[claves[i]];
+  }
+  return '';
+}
+
+function destino() {
+  const opcion = document.getElementById('entrega').value;
+  const p = opcion ? preguntaDestino(opcion) : '';
+  const caja = document.getElementById('cajaDestino');
+  const campo = document.getElementById('campoDestino');
+  campo.innerHTML = '';
+  if (!p) { caja.classList.add('oculto'); return; }
+  document.getElementById('tituloDestino').textContent = p;
+  const lista = CAT.opciones[p];
+  if (lista && lista.length) {
+    const s = document.createElement('select'); s.id = 'destino';
+    campo.appendChild(s);
+    llenar('destino', lista);
+  } else {
+    const t = document.createElement('textarea'); t.id = 'destino';
+    campo.appendChild(t);
+  }
+  caja.classList.remove('oculto');
+}
+
+/* ---------- Comprobantes ---------- */
+function leerArchivos(lista) {
+  Array.prototype.forEach.call(lista, function (f) {
+    const id = ++contador;
+    if (f.type == 'application/pdf') {
+      if (f.size > 10 * 1024 * 1024) { alertaError('El PDF "' + f.name + '" pesa más de 10 MB.'); return; }
+      const r = new FileReader();
+      r.onload = function () {
+        ARCHIVOS.push({ id: id, nombre: f.name, tipo: 'application/pdf', datos: r.result.split(',')[1], vista: '' });
+        pintarArchivos();
+      };
+      r.readAsDataURL(f);
+    } else if (f.type.indexOf('image/') == 0) {
+      reducirImagen(f, function (datos) {
+        ARCHIVOS.push({ id: id, nombre: f.name, tipo: 'image/jpeg', datos: datos, vista: 'data:image/jpeg;base64,' + datos });
+        pintarArchivos();
+      });
+    }
+  });
+}
+
+function reducirImagen(f, listo) {
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = function () {
+    const max = 1800;
+    let w = img.width, h = img.height;
+    if (w > max || h > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    listo(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); alertaError('No se pudo leer la imagen "' + f.name + '".'); };
+  img.src = url;
+}
+
+function pintarArchivos() {
+  const c = document.getElementById('archivos');
+  c.innerHTML = '';
+  ARCHIVOS.forEach(function (a) {
+    const d = document.createElement('div'); d.className = 'archivo';
+    d.innerHTML = (a.vista ? '<img src="' + a.vista + '">' : 'PDF<br>' + a.nombre.replace(/</g, '')) +
+      '<button type="button" onclick="quitarArchivo(' + a.id + ')">×</button>';
+    c.appendChild(d);
+  });
+}
+function quitarArchivo(id) { ARCHIVOS = ARCHIVOS.filter(function (a) { return a.id != id; }); pintarArchivos(); }
+
+/* ---------- Envío ---------- */
+function val(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function alertaError(t) {
+  const e = document.getElementById('error');
+  e.textContent = t; e.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function enviar() {
+  if (enviando) return;
+  document.getElementById('error').style.display = 'none';
+  const productos = PRODUCTOS.map(function (p) {
+    return {
+      tipo: p.tipo,
+      equipo: p.tipo == 'equipo' ? val('eq' + p.id) : '',
+      motor: p.tipo == 'equipo' ? val('mo' + p.id) : '',
+      descripcion: p.tipo != 'equipo' ? val('de' + p.id) : '',
+      cantidad: val('ca' + p.id),
+      precio: val('pr' + p.id)
+    };
+  });
+  const opcion = val('entrega');
+  const d = {
+    idEnvio: Date.now() + '-' + Math.random().toString(36).slice(2),
+    vendedor: val('vendedor'), cliente: val('cliente'), cedula: val('cedula'), celular: val('celular'),
+    correo: val('correo'), provincia: val('provincia'), ciudad: val('ciudad'), direccion: val('direccion'),
+    productos: productos, accesorios: val('accesorios'), promocion: val('promocion'),
+    envio: val('envio'), formaPago: val('formaPago'), recibido: val('recibido'), medioPago: val('medioPago'),
+    entrega: opcion, preguntaDestino: opcion ? preguntaDestino(opcion) : '', destino: val('destino'),
+    fecha: val('fecha'), observaciones: val('observaciones'),
+    archivos: ARCHIVOS.map(function (a) { return { tipo: a.tipo, datos: a.datos }; })
+  };
+
+  const faltan = [];
+  if (!d.vendedor) faltan.push('Vendedor');
+  if (!d.cliente) faltan.push('Nombre del cliente');
+  if (!/^(\d{10}|\d{13})$/.test(d.cedula)) faltan.push('Cédula (10 dígitos) o RUC (13 dígitos)');
+  if (!/^09\d{8}$/.test(d.celular)) faltan.push('Celular de 10 dígitos que empiece con 09');
+  if (!d.provincia) faltan.push('Provincia');
+  if (!d.ciudad) faltan.push('Ciudad o cantón');
+  if (!d.direccion) faltan.push('Dirección para la factura');
+  if (!productos.length) faltan.push('Al menos un equipo o repuesto');
+  productos.forEach(function (p, i) {
+    const n = 'Producto ' + (i + 1);
+    if (p.tipo == 'equipo' && !p.equipo) faltan.push(n + ': el equipo');
+    if (p.tipo == 'equipo' && CAT.motores[p.equipo] && !p.motor) faltan.push(n + ': el motor o versión');
+    if (p.tipo != 'equipo' && !p.descripcion) faltan.push(n + ': la descripción');
+    if (!(num(p.precio) > 0)) faltan.push(n + ': el precio');
+  });
+  if (!d.formaPago) faltan.push('Forma de pago');
+  if (d.recibido === '') faltan.push('Monto recibido');
+  if (!d.entrega) faltan.push('¿Cómo se entrega?');
+  if (d.preguntaDestino && !d.destino) faltan.push(d.preguntaDestino);
+  if (!d.archivos.length) faltan.push('Comprobante de pago');
+  if (faltan.length) { alertaError('Falta completar:\n• ' + faltan.join('\n• ')); return; }
+
+  enviando = true;
+  const b = document.getElementById('enviar');
+  b.disabled = true; b.textContent = 'Registrando…';
+  try { localStorage.setItem('tecnoagro_vendedor', d.vendedor); } catch (e) {}
+
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+    .then(function (resp) { return resp.json(); })
+    .then(function (r) {
+      if (!r || r.ok === false) throw new Error((r && r.error) || 'Error desconocido');
+      enviando = false;
+      document.getElementById('f').classList.add('oculto');
+      document.getElementById('pie').classList.add('oculto');
+      document.getElementById('listo').classList.remove('oculto');
+      document.getElementById('listoTexto').textContent =
+        d.cliente + ' – Total ' + dinero(r.total || 0) + ' – Saldo ' + dinero(r.saldo || 0);
+      document.getElementById('listoProductos').innerHTML =
+        (r.productos || []).map(function (t) { return '<li>' + t.replace(/</g, '') + '</li>'; }).join('');
+      window.scrollTo(0, 0);
+    })
+    .catch(function (e) {
+      enviando = false;
+      b.disabled = false; b.textContent = 'Registrar venta';
+      alertaError('No se pudo registrar. Revisa e intenta otra vez.\n' + e.message);
+    });
+}
+
+function nueva() {
+  const vend = val('vendedor');
+  document.getElementById('f').reset();
+  document.getElementById('vendedor').value = vend;
+  document.getElementById('productos').innerHTML = '';
+  PRODUCTOS = []; ARCHIVOS = [];
+  pintarArchivos(); destino();
+  agregar('equipo');
+  const b = document.getElementById('enviar');
+  b.disabled = false; b.textContent = 'Registrar venta';
+  document.getElementById('listo').classList.add('oculto');
+  document.getElementById('f').classList.remove('oculto');
+  document.getElementById('pie').classList.remove('oculto');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
